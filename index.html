@@ -8,8 +8,8 @@
      姓名、學號，以及三個字型檔的檔名（放在和 index.html 同一個資料夾；
      放在子資料夾就寫 fonts/xxx.ttf）。還沒做的 baseline 留空 ""。
      助教的批改程式也是讀這幾行，請不要改 name="hw9:…" 的部分。 -->
-<meta name="hw9:name"       content="蕭友翔">
-<meta name="hw9:student-id" content="115598009">
+<meta name="hw9:name"       content="name.png">
+<!-- <meta name="hw9:student-id" content=""> -->
 <meta name="hw9:simple"     content="MOE_115598009.ttf">
 <meta name="hw9:medium"     content="Big5_115598009.ttf">
 <meta name="hw9:strong"     content="noto_115598009.ttf">
@@ -49,6 +49,8 @@
   }
   h1 { flex: 1; margin: 0; font-size: 28px; }
   h1 span { margin-left: 16px; font-size: 20px; font-weight: normal; color: var(--muted); }
+  #who { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; max-width: 100%; }
+  #who img { display: block; height: 1.6em; width: auto; max-width: min(240px, 55vw); object-fit: contain; }
   .notice { flex-basis: 100%; color: var(--bad); margin-top: 4px; }
   .pen { padding: 4px; border: 0; background: none; color: var(--muted); cursor: pointer; }
   .pen:hover { color: var(--ink); }
@@ -157,7 +159,17 @@
   // 空白、換行等看不到的字元：打包工具常自動加進字型，比對字數時不算
   const isBlank = (c) => /[\s\p{Cc}\p{Cf}]/u.test(c);
 
-  $("who").textContent = [meta("name"), meta("student-id")].filter(Boolean).join("　");
+  const who = $("who"), name = meta("name"), studentId = meta("student-id");
+  if (/\.(png|jpe?g|gif|webp|svg|avif)(?:[?#].*)?$/i.test(name)) {
+    const img = document.createElement("img");
+    img.alt = "姓名";
+    img.addEventListener("error", () => img.replaceWith(document.createTextNode("姓名圖片無法載入")), { once: true });
+    img.src = name;
+    who.append(img);
+  } else if (name) {
+    who.append(document.createTextNode(name));
+  }
+  if (studentId) who.append(document.createTextNode(studentId));
   $("notice").hidden = location.protocol !== "file:";
 
   // 書寫用的筆：有填 hw9:pen 才出現圖示，點了跳出照片，再點一下（或按 Esc）關閉
